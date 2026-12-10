@@ -81,7 +81,34 @@
     return r;
   }
 
-  const api = { CONFIG_PADRAO, lerNumero, lerPercentual,moeda, porcento, encargosPct, temSalario, temDiaria, custoMensal, custoEvento, avaliar, calcularEvento, calcularMes, limparMarcacoes };
+  // Simulação salva: cada item guarda nome e diária do dia em que foi salvo.
+  // Quem já estava na simulação mantém nome/diária salvos (com a qtd nova); quem foi marcado agora usa a diária atual.
+  function montarItens(marcadas, pessoas, itensSalvos) {
+    const salvos = new Map((itensSalvos || []).map(i => [i.pessoa_id, i]));
+    const atuais = new Map(pessoas.map(p => [p.id, p]));
+    const itens = [];
+    for (const [id, q] of Object.entries(marcadas || {})) {
+      const qtd = Math.max(1, Math.floor(num(q)) || 1);
+      const s = salvos.get(id);
+      if (s) { itens.push({ pessoa_id: id, nome: s.nome, diaria: num(s.diaria), qtd }); continue; }
+      const p = atuais.get(id);
+      if (p && temDiaria(p)) itens.push({ pessoa_id: id, nome: p.nome, diaria: num(p.diaria), qtd });
+    }
+    return itens.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+  const pessoaDoItem = i => ({ id: i.pessoa_id, nome: i.nome, registrado: false, salario: null, diaria: num(i.diaria), ativo: true });
+  const totalItens = itens => (itens || []).reduce((a, i) => a + custoEvento(pessoaDoItem(i), i.qtd), 0);
+  // Data mais recente primeiro; sem data no fim, por nome.
+  function ordenarEventos(evs) {
+    return [...evs].sort((a, b) => {
+      if (a.data && b.data) return a.data < b.data ? 1 : a.data > b.data ? -1 : a.nome.localeCompare(b.nome, 'pt-BR');
+      if (a.data) return -1;
+      if (b.data) return 1;
+      return a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+  }
+
+  const api = { montarItens, pessoaDoItem, totalItens, ordenarEventos, CONFIG_PADRAO, lerNumero, lerPercentual,moeda, porcento, encargosPct, temSalario, temDiaria, custoMensal, custoEvento, avaliar, calcularEvento, calcularMes, limparMarcacoes };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.Regras = api;
 })();

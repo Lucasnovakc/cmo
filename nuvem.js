@@ -103,7 +103,51 @@
     await exigir(cliente.from('cmo_config').upsert(linha));
   }
 
+  // ---- simulações de evento salvas em pastas ----
+  const lerItem = i => ({ pessoa_id: i.pessoa_id, nome: i.nome, diaria: Number(i.diaria) || 0, qtd: Number(i.qtd) || 1 });
+  async function carregarSalvos() {
+    const [pastas, eventos] = await Promise.all([
+      exigir(cliente.from('cmo_pastas').select('id,nome')),
+      exigir(cliente.from('cmo_eventos').select('id,pasta_id,nome,data,valor,itens')),
+    ]);
+    return {
+      pastas: pastas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+      eventos: eventos.map(e => ({ id: e.id, pasta_id: e.pasta_id, nome: e.nome, data: e.data || null,
+        valor: Number(e.valor) || 0, itens: Array.isArray(e.itens) ? e.itens.map(lerItem) : [] })),
+    };
+  }
+  async function salvarPasta({ id, nome }) {
+    await exigir(cliente.from('cmo_pastas').upsert({ id, nome }));
+  }
+  async function excluirPasta(id) {
+    try { await exigir(cliente.from('cmo_pastas').delete().eq('id', id)); }
+    catch (err) {
+      if (err.code === '23503') { const e = new Error('A pasta tem simulações.'); e.temEventos = true; throw e; }
+      throw err;
+    }
+  }
+  async function salvarEvento({ id, pasta_id, nome, data, valor, itens }) {
+    await exigir(cliente.from('cmo_eventos').upsert({ id, pasta_id, nome, data: data || null, valor: Number(valor) || 0,
+      itens: (itens || []).map(lerItem), atualizado_em: new Date().toISOString() }));
+  }
+  // Grava por cima de uma simulação que já existe. Devolve false se ela não existe mais (excluída em outro aparelho).
+  async function atualizarEvento({ id, nome, valor, itens }) {
+    const linhas = await exigir(cliente.from('cmo_eventos').update({ nome, valor: Number(valor) || 0,
+      itens: (itens || []).map(lerItem), atualizado_em: new Date().toISOString() }).eq('id', id).select('id'));
+    return Array.isArray(linhas) && linhas.length > 0;
+  }
+  async function excluirEvento(id) {
+    await exigir(cliente.from('cmo_eventos').delete().eq('id', id));
+  }
+  async function moverEventos(deId, paraId) {
+    await exigir(cliente.from('cmo_eventos').update({ pasta_id: paraId }).eq('pasta_id', deId));
+  }
+  async function moverEvento(id, paraId) {
+    await exigir(cliente.from('cmo_eventos').update({ pasta_id: paraId }).eq('id', id));
+  }
+
   window.Nuvem = {
+    carregarSalvos, salvarPasta, excluirPasta, salvarEvento, atualizarEvento, excluirEvento, moverEventos, moverEvento,
     ativa, sessao, entrar, sair, carregarBase, salvarPessoa, excluirPessoa, salvarConfig,
     _cliente: cliente, // só para os testes
     aoSairDaConta: fn => ouvintes.saiu.push(fn),

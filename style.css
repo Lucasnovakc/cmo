@@ -128,3 +128,18 @@ dialog p { margin: 0; font-weight: 700; }
   #impressao .num { text-align: right; }
   #impressao .imp-total { margin-top: 14px; font-size: 16px; font-weight: 800; }
 }
+
+/* simulação aberta e salvos */
+.aberto-caminho { display: inline-block; margin-bottom: 6px; padding: 4px 12px; border-radius: 999px; background: var(--dourado-claro); color: #7A5A1E; font-weight: 800; font-size: 14px; }
+.pastas { display: flex; flex-wrap: wrap; gap: 10px; }
+.pasta { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--borda); background: var(--cartao); cursor: pointer; font-weight: 700; }
+.pasta:hover { border-color: var(--dourado); }
+.pasta.ativa { background: var(--preto); border-color: var(--preto); color: var(--dourado); }
+.pasta-conta { min-width: 24px; padding: 1px 8px; border-radius: 999px; background: var(--dourado-claro); color: #7A5A1E; font-size: 13px; text-align: center; }
+.salvo { display: grid; grid-template-columns: minmax(0, 1fr) 130px 260px auto; gap: 14px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--borda); }
+.salvo:last-child { border-bottom: 0; }
+.salvo-info b { display: block; }
+.salvo-valor { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.salvo-cmo { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.salvo-cmo .selo { font-size: 12px; padding: 3px 8px; }
+@media (max-width: 860px) { .salvo { grid-template-columns: 1fr; } .salvo-valor { text-align: left; } }

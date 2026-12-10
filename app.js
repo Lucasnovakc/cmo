@@ -1,6 +1,6 @@
 // Núcleo da calculadora de CMO: estado vindo da nuvem (pessoas + configuração), navegação e avisos.
 (function () {
-  const estado = { pessoas: [], config: null };
+  const estado = { pessoas: [], config: null, salvos: { pastas: [], eventos: [] } };
   const telas = {};
   let telaAtual = null;
 
@@ -38,9 +38,10 @@
   }
 
   async function carregarTudo() {
-    const base = await Nuvem.carregarBase();
+    const [base, salvos] = await Promise.all([Nuvem.carregarBase(), Nuvem.carregarSalvos()]);
     estado.pessoas = base.pessoas;
     estado.config = base.config;
+    estado.salvos = salvos;
   }
 
   function registrarTela(nome, desenhar) { telas[nome] = desenhar; }
