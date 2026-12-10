@@ -4,26 +4,25 @@
     tela.innerHTML = `<div class="tela-login">
       <form id="form-login" class="login" autocomplete="on">
         <h2>Entrar</h2>
-        <p>Use o e-mail e a senha do restaurante.</p>
-        <label class="campo"><span>E-mail</span><input id="login-email" type="email" autocomplete="username"></label>
+        <p>Digite a senha da calculadora de CMO.</p>
+        <input type="text" name="username" value="cmo" autocomplete="username" hidden>
         <label class="campo"><span>Senha</span><input id="login-senha" type="password" autocomplete="current-password"></label>
         <p id="login-erro" class="login-erro" role="alert"></p>
         <button type="submit" id="login-entrar" class="btn primario">Entrar</button>
       </form>
     </div>`;
-    document.getElementById('login-email').focus();
+    document.getElementById('login-senha').focus();
   }
 
   async function entrar() {
-    const email = document.getElementById('login-email').value.trim();
     const senha = document.getElementById('login-senha').value;
     const erro = document.getElementById('login-erro');
     const botao = document.getElementById('login-entrar');
-    if (!email || !senha) { erro.textContent = 'Preencha e-mail e senha.'; return; }
+    if (!senha) { erro.textContent = 'Digite a senha.'; return; }
     botao.disabled = true;
     botao.textContent = 'Entrando…';
     erro.textContent = '';
-    const r = await Nuvem.entrar(email, senha);
+    const r = await Nuvem.entrar(senha);
     if (!r.ok) {
       erro.textContent = r.erro;
       botao.disabled = false;

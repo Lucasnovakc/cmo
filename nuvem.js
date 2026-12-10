@@ -56,10 +56,12 @@
     return data.session;
   }
 
-  async function entrar(email, senha) {
-    const { error } = await cliente.auth.signInWithPassword({ email, password: senha });
+  // Usuário próprio do CMO (só o dono tem a senha); o banco só libera as tabelas cmo_* para ele.
+  const EMAIL_CMO = 'cmo@barao.app';
+  async function entrar(senha) {
+    const { error } = await cliente.auth.signInWithPassword({ email: EMAIL_CMO, password: senha });
     if (!error) { saida = null; return { ok: true }; }
-    if (error.status === 400) return { ok: false, erro: 'E-mail ou senha incorretos.' };
+    if (error.status === 400) return { ok: false, erro: 'Senha incorreta.' };
     if (ehRede(error) || !error.status) return { ok: false, erro: 'Sem internet ou servidor fora do ar. Tente de novo.' };
     return { ok: false, erro: 'Não foi possível entrar: ' + error.message };
   }
