@@ -108,6 +108,8 @@
   document.addEventListener('submit', e => e.preventDefault());
   window.addEventListener('unhandledrejection', e => erro(e.reason));
   document.addEventListener('DOMContentLoaded', () => iniciar().catch(erro));
+  // Permite instalar como app (PC e celular). No arquivo local (testes) não existe.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   window.App = {
     estado, esc, novoId, toast, escolher, erro, registrarTela, ir, redesenhar, recarregar, aposLogin, lembrar, lembrado, aoRetomar, guardarParaDepois,

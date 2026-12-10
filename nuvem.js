@@ -1,6 +1,8 @@
 // Nuvem (Supabase): login e leitura/gravação das tabelas cmo_* direto no banco.
 (function () {
   const PROJETO = { url: 'https://rvetsaajmegaxxiekiru.supabase.co', chave: 'sb_publishable_qba_ByIc1k4NYBQgYENbkA_AEVdeCHB' };
+  // Usuário próprio do CMO (só o dono tem a senha); o banco só libera as tabelas cmo_* para ele.
+  const EMAIL_CMO = 'cmo@barao.app';
   const conf = window.__NUVEM_TESTE || PROJETO; // os testes apontam para um Supabase falso
   const ativa = !!window.supabase;
   const cliente = ativa ? window.supabase.createClient(conf.url, conf.chave, { auth: { storageKey: 'cmo:sessao' } }) : null;
@@ -50,14 +52,15 @@
     if (ev === 'SIGNED_OUT' && !saindoPorVontade) setTimeout(() => avisarSaida(), 0);
   });
 
+  // Só vale a sessão do usuário do CMO; um login antigo (ex.: o do restaurante) é descartado.
   async function sessao() {
     if (!ativa) return null;
     const { data } = await cliente.auth.getSession();
-    return data.session;
+    const s = data.session;
+    if (s && (!s.user || s.user.email !== EMAIL_CMO)) { await sair(); return null; }
+    return s;
   }
 
-  // Usuário próprio do CMO (só o dono tem a senha); o banco só libera as tabelas cmo_* para ele.
-  const EMAIL_CMO = 'cmo@barao.app';
   async function entrar(senha) {
     const { error } = await cliente.auth.signInWithPassword({ email: EMAIL_CMO, password: senha });
     if (!error) { saida = null; return { ok: true }; }
